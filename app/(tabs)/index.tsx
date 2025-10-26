@@ -1,98 +1,84 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// src/screens/student/CoursesPage.tsx
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React from "react";
+import { View, FlatList, Text, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { useCourses, useEnrollInCourse } from "../../hooks/useCourses"; // ✅ استخدم الاسم الصحيح
+import { useAuth } from "../../hooks/useAuth";
 
-export default function HomeScreen() {
+export default function CoursesPage() {
+  const { data: coursesData, isLoading } = useCourses();
+  const courses = coursesData?.data || [];
+
+  const { user } = useAuth();
+  const enrollMutation = useEnrollInCourse(); // ✅ نفس الاسم من الهوك
+
+  const handleEnroll = (courseId: number) => {
+    if (!user) return Alert.alert("Error", "Student not found");
+
+    enrollMutation.mutate(
+      { courseId, studentId: user.id },
+      {
+        onSuccess: () => Alert.alert("✅ Success", "You have been enrolled successfully!"),
+        onError: (err) => {
+          console.log("Enroll error:", err);
+          Alert.alert("❌ Error", "Enrollment failed");
+        },
+      }
+    );
+  };
+
+  if (isLoading) return <Text style={styles.loading}>Loading...</Text>;
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <FlatList
+      data={courses}
+      keyExtractor={(item) => item.id.toString()}
+      contentContainerStyle={styles.container}
+      renderItem={({ item }) => (
+        <View style={styles.card}>
+          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.description}>{item.description}</Text>
+          <Text style={styles.teacher}>Teacher: {item.teacher?.full_name}</Text>
+          <Text style={styles.enrolled}>Enrolled: {item.enrollments_count}</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => handleEnroll(item.id)}
+            disabled={enrollMutation.isPending}
+          >
+            <Text style={styles.buttonText}>
+              {enrollMutation.isPending ? "Enrolling..." : "Enroll"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: { padding: 16 },
+  loading: { flex: 1, textAlign: "center", marginTop: 50, fontSize: 16 },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: { fontSize: 16, fontWeight: "bold", marginBottom: 6 },
+  description: { fontSize: 14, color: "#555", marginBottom: 6 },
+  teacher: { fontSize: 12, color: "#888", marginBottom: 6 },
+  enrolled: { fontSize: 12, color: "#444", marginBottom: 10 },
+  button: {
+    backgroundColor: "#1E40AF",
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: "center",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  buttonText: { color: "#fff", fontWeight: "bold" },
 });

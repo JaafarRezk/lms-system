@@ -1,33 +1,55 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs } from "expo-router";
+import { MaterialIcons } from "@expo/vector-icons";
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: "#1E40AF",
+        tabBarInactiveTintColor: "#888",
+        tabBarStyle: {
+          paddingVertical: 10,  // يزيد المساحة العمودية للضغط
+          height: 75,            // ارتفاع مناسب للهواتف
+          backgroundColor: "#fff",
+          borderTopWidth: 0.5,
+          borderTopColor: "#ccc",
+        },
+        tabBarLabelStyle: {
+          fontSize: 13,          // حجم خط واضح للقراءة
+          marginBottom: 5,
+        },
+        tabBarItemStyle: {
+          paddingHorizontal: 10, // مسافة بين أيقونات التبويبات
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarLabel: "Courses",
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="school" size={28} color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarLabel: "Explore",
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="search" size={28} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="assignments"
+        options={{
+          tabBarLabel: "Assignments",
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="assignment" size={28} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          tabBarLabel: "Profile",
+          tabBarIcon: ({ color, size }) => <MaterialIcons name="person" size={28} color={color} />,
         }}
       />
     </Tabs>
